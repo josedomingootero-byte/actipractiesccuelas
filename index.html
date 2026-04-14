@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica: Escuelas de la Administración</title>
+    <style>
+        :root {
+            --primary: #2D1B69;
+            --secondary: #7C3AED;
+            --success: #1b5e20;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .practica-container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .banner-instruccion { 
+            background: var(--primary);
+            color: white;
+            padding: 20px; 
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .banner-instruccion h2 { margin: 0 0 10px 0; font-size: 1.5rem; }
+        .banner-instruccion p { margin: 0; opacity: 0.9; }
+
+        .zona-trabajo { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .columna-destino { 
+            background: #f8f9fa;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 15px;
+            min-height: 200px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .columna-destino.drag-over {
+            background: #ede9fe;
+            border-color: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .columna-destino h3 { 
+            font-size: 1rem;
+            color: var(--primary);
+            text-align: center;
+            margin: 0 0 10px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .contenedor-tarjetas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            padding: 20px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            min-height: 100px;
+        }
+
+        .tarjeta-situacion {
+            background: var(--secondary);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: grab;
+            font-size: 0.85rem;
+            width: 200px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            user-select: none;
+            transition: opacity 0.2s;
+        }
+
+        .tarjeta-situacion:active { cursor: grabbing; }
+        .tarjeta-situacion.dragging { opacity: 0.5; }
+
+        .controles {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-verificar {
+            padding: 12px 40px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn-verificar:hover {
+            background: #2e7d32;
+            transform: translateY(-2px);
+        }
+
+        .mensaje-feedback {
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            font-weight: 500;
+        }
+
+        .correcto { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .incorrecto { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* Estilos para aciertos/errores individuales */
+        .tarjeta-correcta { background: #22c55e !important; }
+        .tarjeta-incorrecta { background: #ef4444 !important; }
+
+        @media (max-width: 600px) {
+            .zona-trabajo { grid-template-columns: 1fr; }
+            .tarjeta-situacion { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="practica-container">
+    <div class="banner-instruccion">
+        <h2>🏋️ Clasificando la Gestión Pública</h2>
+        <p>Arrastra las situaciones a la escuela administrativa correspondiente.</p>
+    </div>
+
+    <div class="zona-trabajo">
+        <div class="columna-destino" id="taylor" data-tipo="taylor">
+            <h3>Adm. Científica (Taylor)</h3>
+        </div>
+        <div class="columna-destino" id="fayol" data-tipo="fayol">
+            <h3>Teoría Clásica (Fayol)</h3>
+        </div>
+        <div class="columna-destino" id="mayo" data-tipo="mayo">
+            <h3>Relaciones Humanas (Mayo)</h3>
+        </div>
+        <div class="columna-destino" id="weber" data-tipo="weber">
+            <h3>Burocracia (Weber)</h3>
+        </div>
+    </div>
+
+    <div class="contenedor-tarjetas" id="source-container">
+        <div class="tarjeta-situacion" draggable="true" data-escuela="taylor" id="t1">Reducción del tiempo de entrega de pasaportes mediante el estudio de pasos exactos.</div>
+        <div class="tarjeta-situacion" draggable="true" data-escuela="fayol" id="t2">Creación de un nuevo organigrama en el Ministerio para definir jerarquías.</div>
+        <div class="tarjeta-situacion" draggable="true" data-escuela="mayo" id="t3">Realización de una jornada de bienestar para mejorar la moral de los empleados.</div>
+        <div class="tarjeta-situacion" draggable="true" data-escuela="weber" id="t4">Exigencia de un concurso de méritos para entrar a la carrera administrativa.</div>
+        <div class="tarjeta-situacion" draggable="true" data-escuela="taylor" id="t5">Implementación de bonos económicos por cumplimiento de metas en menor tiempo.</div>
+        <div class="tarjeta-situacion" draggable="true" data-escuela="fayol" id="t6">Aplicación de "Unidad de Mando" para que cada empleado tenga solo un jefe.</div>
+        <div class="tarjeta-situacion" draggable="true" data-escuela="mayo" id="t7">Fomento de grupos de apoyo entre enfermeras para reducir el estrés laboral.</div>
+        <div class="tarjeta-situacion" draggable="true" data-escuela="weber" id="t8">Publicación de manuales de procedimientos legales obligatorios para todos.</div>
+    </div>
+
+    <div class="controles">
+        <div id="feedback" class="mensaje-feedback"></div>
+        <button class="btn-verificar" onclick="verificarResultados()">Verificar Respuestas</button>
+    </div>
+</div>
+
+<script>
+    const tarjetas = document.querySelectorAll('.tarjeta-situacion');
+    const columnas = document.querySelectorAll('.columna-destino');
+    const sourceContainer = document.getElementById('source-container');
+
+    // Eventos para las tarjetas
+    tarjetas.forEach(tarjeta => {
+        tarjeta.addEventListener('dragstart', () => {
+            tarjeta.classList.add('dragging');
+        });
+
+        tarjeta.addEventListener('dragend', () => {
+            tarjeta.classList.remove('dragging');
+        });
+
+        // Soporte básico para touch (móviles)
+        tarjeta.addEventListener('touchstart', function(e) {
+            // En implementaciones más complejas se usaría una librería como interact.js
+            // Para este ejemplo, el drag nativo es lo ideal en desktop.
+        });
+    });
+
+    // Eventos para las columnas de destino
+    columnas.forEach(columna => {
+        columna.addEventListener('dragover', e => {
+            e.preventDefault(); // Permitir el drop
+            columna.classList.add('drag-over');
+        });
+
+        columna.addEventListener('dragleave', () => {
+            columna.classList.remove('drag-over');
+        });
+
+        columna.addEventListener('drop', e => {
+            e.preventDefault();
+            columna.classList.remove('drag-over');
+            const draggingCard = document.querySelector('.dragging');
+            if (draggingCard) {
+                columna.appendChild(draggingCard);
+            }
+        });
+    });
+
+    // Permitir devolver tarjetas al contenedor original
+    sourceContainer.addEventListener('dragover', e => {
+        e.preventDefault();
+    });
+
+    sourceContainer.addEventListener('drop', e => {
+        e.preventDefault();
+        const draggingCard = document.querySelector('.dragging');
+        if (draggingCard) {
+            sourceContainer.appendChild(draggingCard);
+            // Limpiar estilos de validación si se regresa
+            draggingCard.classList.remove('tarjeta-correcta', 'tarjeta-incorrecta');
+        }
+    });
+
+    function verificarResultados() {
+        let aciertos = 0;
+        let totalTarjetas = tarjetas.length;
+        let colocadas = 0;
+
+        tarjetas.forEach(tarjeta => {
+            const columnaPadre = tarjeta.parentElement;
+            
+            // Si la tarjeta está en una columna de escuela
+            if (columnaPadre.classList.contains('columna-destino')) {
+                colocadas++;
+                const escuelaCorrecta = tarjeta.getAttribute('data-escuela');
+                const escuelaDestino = columnaPadre.getAttribute('data-tipo');
+
+                if (escuelaCorrecta === escuelaDestino) {
+                    tarjeta.classList.add('tarjeta-correcta');
+                    tarjeta.classList.remove('tarjeta-incorrecta');
+                    aciertos++;
+                } else {
+                    tarjeta.classList.add('tarjeta-incorrecta');
+                    tarjeta.classList.remove('tarjeta-correcta');
+                }
+            } else {
+                tarjeta.classList.remove('tarjeta-correcta', 'tarjeta-incorrecta');
+            }
+        });
+
+        const feedback = document.getElementById('feedback');
+        feedback.style.display = 'block';
+
+        if (colocadas < totalTarjetas) {
+            feedback.className = 'mensaje-feedback incorrecto';
+            feedback.innerHTML = `⚠️ Aún te faltan tarjetas por clasificar (${colocadas}/${totalTarjetas}).`;
+        } else if (aciertos === totalTarjetas) {
+            feedback.className = 'mensaje-feedback correcto';
+            feedback.innerHTML = `🎉 ¡Excelente! Has clasificado todas las situaciones correctamente.`;
+        } else {
+            feedback.className = 'mensaje-feedback incorrecto';
+            feedback.innerHTML = `🧐 Tienes ${aciertos} de ${totalTarjetas} correctas. ¡Revisa las marcadas en rojo e inténtalo de nuevo!`;
+        }
+    }
+</script>
+
+</body>
+</html>
